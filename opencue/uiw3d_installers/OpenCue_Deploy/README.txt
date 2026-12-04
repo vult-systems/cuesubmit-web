@@ -103,7 +103,9 @@ MAINTENANCE NOTES
     opencue\uiw3d_installers\OpenCue_Deploy\utils\config\, commit, and run
     publish-to-share.ps1 from the repo root on Windows.
   - rqd.conf contains the placeholder  __LAB_TAG__  which INSTALL.bat
-    replaces at install time with the room number (e.g. "400").
+    replaces with the room tag: building letters + room number, e.g. FH3060.
+    INSTALL.bat always asks for it (never guesses from the computer name,
+    since moved machines can keep an old AD### name).
   - The Cuebot address RQD uses is OVERRIDE_CUEBOT in rqd.conf. UPDATE.bat
     and POST-UPDATE.ps1 set it from cuebot_host in cuenimby.json, so a server
     move only needs that file (and the share paths) changed and republished.
