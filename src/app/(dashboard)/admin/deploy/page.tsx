@@ -82,12 +82,12 @@ function jobType(name: string): "deploy" | "diagnose" {
 /**
  * OpenCue rewrites job names to lowercase with underscores in a composite format:
  *   {show}-{shot_normalized}-{user}_{show}_{shot_normalized}_{yyyy}_{mm}_{dd}_{hh}_{mm}_{tag_normalized}
- * e.g. maintenance-rqd_update-sysadmin_maintenance_rqd_update_2026_04_21_21_12_ad404_11
+ * e.g. maintenance-rqd_update-sysadmin_maintenance_rqd_update_2026_12_04_21_12_fh3060_11
  *
- * Extract the host tag (e.g. "AD404-11") — last two underscore-separated segments.
+ * Extract the host tag (e.g. "FH3060-11") — last two underscore-separated segments.
  */
 function jobHostTag(name: string): string {
-  const m = name.match(/(ad\d+)_(\d+)$/i);
+  const m = name.match(/([a-z]+\d+)_([a-z0-9]+)$/i);
   return m ? `${m[1]}-${m[2]}`.toUpperCase() : "";
 }
 
@@ -96,7 +96,7 @@ function jobHostTag(name: string): string {
  * jobs submitted in the same minute (same deploy action).
  */
 function jobBatchId(name: string): string {
-  const m = name.match(/(\d{4}_\d{2}_\d{2}_\d{2}_\d{2})_ad\d+_\d+$/i);
+  const m = name.match(/(\d{4}_\d{2}_\d{2}_\d{2}_\d{2})_[a-z]+\d+_[a-z0-9]+$/i);
   return m ? m[1] : name.slice(-20);
 }
 

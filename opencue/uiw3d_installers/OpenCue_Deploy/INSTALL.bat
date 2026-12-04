@@ -220,6 +220,10 @@ if not exist "%PYTHON_EXE%" (
     "%PY_INSTALLER%" /quiet InstallAllUsers=1 PrependPath=1 TargetDir="C:\Program Files\Python39"
     timeout /t 10 >nul
 )
+:: Put Python and its Scripts folder on PATH: machine-wide for later sessions,
+:: and for this window so pip doesn't warn "scripts ... not on PATH".
+powershell.exe -NoProfile -Command "$p = [Environment]::GetEnvironmentVariable('Path', 'Machine'); $add = @('C:\Program Files\Python39', 'C:\Program Files\Python39\Scripts') | Where-Object { ($p -split ';') -notcontains $_ }; if ($add) { [Environment]::SetEnvironmentVariable('Path', ((@($p.TrimEnd(';')) + $add) -join ';'), 'Machine') }"
+set "PATH=C:\Program Files\Python39;C:\Program Files\Python39\Scripts;%PATH%"
 echo   OK
 
 :: ============================================================================
@@ -274,7 +278,7 @@ setx CUEBOT_HOSTS "%CUEBOT_IP%:%CUEBOT_PORT%" /M >nul
 
 :: Maya environment - add to system PATH
 set "MAYA_FOUND=0"
-for %%Y in (2026 2025 2024) do (
+for %%Y in (2027 2026 2025 2024) do (
     if "!MAYA_FOUND!"=="0" (
         set "MAYA_BIN=C:\Program Files\Autodesk\Maya%%Y\bin"
         if exist "!MAYA_BIN!" (
