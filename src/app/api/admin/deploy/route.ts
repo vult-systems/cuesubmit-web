@@ -7,7 +7,9 @@ const UNC_SHARE = "\\\\10.50.35.83\\RenderSourceRepository\\Utility\\OpenCue_Dep
 const SHOW = "maintenance";
 const SHOT = "rqd-update";
 const SHOT_DIAGNOSE = "rqd-diagnose";
-const AD_TAG_RE = /^AD\d+-\d+$/;
+// Machine tag: building/room + "-" + machine number, e.g. FH3060-01, FH3061-INST
+// (same pattern the Hosts page uses for display IDs).
+const MACHINE_TAG_RE = /^[A-Za-z]+\d+-\w+$/;
 
 const HOST_STATES: Record<number, string> = { 0: "UP", 1: "DOWN", 2: "REPAIR", 3: "UNKNOWN" };
 const LOCK_STATES: Record<number, string> = { 0: "OPEN", 1: "LOCKED", 2: "NIMBY_LOCKED" };
@@ -63,8 +65,8 @@ function extractRawHosts(data: any): any[] {
 export interface DeployHost {
   id: string;
   name: string;       // IP address (OpenCue host name)
-  specificTag: string; // e.g. "AD404-05"
-  room: string;        // e.g. "AD404"
+  specificTag: string; // e.g. "FH3060-05"
+  room: string;        // e.g. "FH3060"
   state: string;       // UP / DOWN / REPAIR / UNKNOWN
   lockState: string;   // OPEN / LOCKED / NIMBY_LOCKED
   tags: string[];
@@ -72,7 +74,7 @@ export interface DeployHost {
 
 /**
  * GET /api/admin/deploy
- * Returns all render farm hosts that have an AD-style tag (AD###-##).
+ * Returns all render farm hosts that have a machine tag (e.g. FH3060-05).
  */
 export async function GET() {
   const user = await getCurrentUser();
@@ -88,11 +90,11 @@ export async function GET() {
     const hosts: DeployHost[] = rawHosts
       .map((h) => {
         const tags: string[] = h.tags ?? [];
-        const specificTag = tags.find((t: string) => AD_TAG_RE.test(t));
+        const specificTag = tags.find((t: string) => MACHINE_TAG_RE.test(t));
         if (!specificTag) return null;
 
-        // Room is the part before the last dash, e.g. "AD404" from "AD404-05"
-        const room = specificTag.replace(/-\d+$/, "");
+        // Room is the part before the last dash, e.g. "FH3060" from "FH3060-05"
+        const room = specificTag.slice(0, specificTag.lastIndexOf("-"));
 
         return {
           id: h.id ?? h.name,
@@ -151,7 +153,7 @@ export async function POST(req: NextRequest) {
     const rawHosts = extractRawHosts(raw);
     for (const h of rawHosts) {
       const tags: string[] = h.tags ?? [];
-      const specificTag = tags.find((t: string) => AD_TAG_RE.test(t));
+      const specificTag = tags.find((t: string) => MACHINE_TAG_RE.test(t));
       if (specificTag) ipToTag[h.name] = specificTag;
     }
   } catch (err) {
@@ -165,7 +167,7 @@ export async function POST(req: NextRequest) {
   for (const ip of targets) {
     const tag = ipToTag[ip];
     if (!tag) {
-      errors.push({ label: ip, error: "No AD tag found — host not registered or not a farm host" });
+      errors.push({ label: ip, error: "No machine tag (e.g. FH3060-01) — add one on the Hosts page" });
       continue;
     }
 
