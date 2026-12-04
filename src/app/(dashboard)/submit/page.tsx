@@ -94,7 +94,7 @@ const defaultValues: FormData = {
   shot: "",
   service: "maya",
   renderer: "arnold",
-  version: "2026",
+  version: "2027",
   projectPath: "",
   sceneFile: "",
   outputPath: "",
@@ -533,6 +533,7 @@ export default function SubmitPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="2027">2027</SelectItem>
                     <SelectItem value="2026">2026</SelectItem>
                   </SelectContent>
                 </Select>
