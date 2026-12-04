@@ -14,10 +14,11 @@ color 0A
 :: - Service account .\csadmin (same on every lab PC), PS Remoting enabled
 ::
 :: Usage:
-::   INSTALL.bat                         Interactive (asks for building + room)
-::   INSTALL.bat /SILENT /ROOM:FH3060    Fully silent — no prompts, no pauses
+::   INSTALL.bat                         Interactive (asks for the room number)
+::   INSTALL.bat /SILENT /ROOM:3060      Fully silent — no prompts, no pauses
 ::
-:: The room tag is building letters + room number, e.g. FH3060. It is never
+:: The room tag is the building + room number, e.g. FH3060. Only the room
+:: number is asked for; it must be one of KNOWN_ROOMS below. It is never
 :: guessed from the computer name: machines can keep an old name (AD404-...)
 :: after moving to a new room.
 :: ============================================================================
@@ -62,8 +63,13 @@ set "CUEBOT_PORT=8443"
 set "RQD_PORT=8444"
 set "DEFAULT_PASS=Adam12-angd"
 
+:: --- Lab rooms (FH building) ---
+:: Add a room here (and a name in :ROOM_NAME) when a new lab gets render nodes.
+set "BUILDING=FH"
+set "KNOWN_ROOMS=3056 3057 3058 3059 3060 3061 3068 3085"
+
 :: ============================================================================
-:: Building + room (always entered, never guessed from the computer name)
+:: Room (always entered, never guessed from the computer name)
 :: ============================================================================
 echo [Lab Setup]
 for /f "tokens=*" %%h in ('hostname') do set "HOST_NAME=%%h"
@@ -82,13 +88,13 @@ if defined LAB_TAG (
     echo   Room from argument: !LAB_TAG!
     goto :lab_detected
 )
-echo   [ERROR] /ROOM:!ARG_ROOM! is not valid. Use building letters + room number, e.g. /ROOM:FH3060
+echo   [ERROR] /ROOM:!ARG_ROOM! is not one of the lab rooms: !KNOWN_ROOMS!
 if "!SILENT!"=="0" pause
 exit /b 1
 
 :no_room_arg
 if "!SILENT!"=="1" (
-    echo   [ERROR] /SILENT mode requires /ROOM:^<building+room^>, e.g. /ROOM:FH3060
+    echo   [ERROR] /SILENT mode requires /ROOM:^<room number^>, e.g. /ROOM:3060
     exit /b 1
 )
 
@@ -101,18 +107,20 @@ if !ASK_COUNT! GTR 5 (
     exit /b 1
 )
 echo.
-set "BLDG="
-set "ROOMNUM="
-set /p "BLDG=  Building letters (e.g. FH): "
-set /p "ROOMNUM=  Room number (e.g. 3060): "
-set "LAB_TAG=!BLDG!!ROOMNUM!"
+echo   Which lab is this PC in?
+echo     3056 - 3060   Classroom labs
+echo     3061          The Cave ^(upperclassmen lab^)
+echo     3068          Freshman lab
+echo     3085          ClockTower lab
+set "LAB_TAG="
+set /p "LAB_TAG=  Room number: "
 call :NORMALIZE_TAG
 if not defined LAB_TAG (
-    echo   That doesn't look right: use letters for the building and digits for the room.
+    echo   Not one of the lab rooms. Type just the number, e.g. 3060.
     goto :ask_room
 )
 set "CONFIRM="
-set /p "CONFIRM=  Room tag will be !LAB_TAG!  -  correct? (Y/N): "
+set /p "CONFIRM=  Room tag will be !LAB_TAG! - !ROOM_NAME!. Correct? (Y/N): "
 if /i not "!CONFIRM!"=="Y" goto :ask_room
 
 :lab_detected
@@ -340,12 +348,26 @@ exit /b 0
 
 :: ============================================================================
 :NORMALIZE_TAG
-:: Uppercase LAB_TAG and drop spaces/hyphens ("fh 3060" -> "FH3060").
-:: Clears LAB_TAG unless it is building letters followed by room digits.
+:: Turns what was typed ("3060", "fh3060", "FH-3060") into the room tag
+:: (FH3060) and sets ROOM_NAME. Clears LAB_TAG unless the number is one of
+:: KNOWN_ROOMS.
+set "ROOM_NAME="
 if not defined LAB_TAG exit /b 0
 set "LAB_TAG=!LAB_TAG: =!"
 set "LAB_TAG=!LAB_TAG:-=!"
 if not defined LAB_TAG exit /b 0
-for %%L in (A B C D E F G H I J K L M N O P Q R S T U V W X Y Z) do set "LAB_TAG=!LAB_TAG:%%L=%%L!"
-echo !LAB_TAG!| findstr /r /x "[A-Z][A-Z]*[0-9][0-9]*" >nul || set "LAB_TAG="
+if /i "!LAB_TAG:~0,2!"=="!BUILDING!" set "LAB_TAG=!LAB_TAG:~2!"
+set "_num=!LAB_TAG!"
+set "LAB_TAG="
+if not defined _num exit /b 0
+for %%R in (!KNOWN_ROOMS!) do if "%%R"=="!_num!" set "LAB_TAG=!BUILDING!!_num!"
+if not defined LAB_TAG exit /b 0
+call :ROOM_NAME !_num!
+exit /b 0
+
+:ROOM_NAME
+set "ROOM_NAME=Classroom lab"
+if "%~1"=="3061" set "ROOM_NAME=The Cave (upperclassmen lab)"
+if "%~1"=="3068" set "ROOM_NAME=Freshman lab"
+if "%~1"=="3085" set "ROOM_NAME=ClockTower lab"
 exit /b 0
