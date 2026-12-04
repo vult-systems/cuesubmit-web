@@ -69,7 +69,8 @@ set "BUILDING=FH"
 set "KNOWN_ROOMS=3056 3057 3058 3059 3060 3061 3068 3085"
 
 :: ============================================================================
-:: Room (always entered, never guessed from the computer name)
+:: Room (always asked and confirmed; the computer name only suggests a default,
+:: since a moved machine can keep an old name)
 :: ============================================================================
 echo [Lab Setup]
 for /f "tokens=*" %%h in ('hostname') do set "HOST_NAME=%%h"
@@ -79,6 +80,13 @@ echo   Computer name: !HOST_NAME!
 set "OLD_LAB="
 for /f "tokens=3" %%v in ('reg query "HKLM\SOFTWARE\UIW3D" /v Lab 2^>nul ^| findstr /i "REG_SZ"') do set "OLD_LAB=%%v"
 if defined OLD_LAB echo   Previously installed as room: !OLD_LAB!  ^(will be replaced^)
+
+:: Suggest the room from a name like FH3060-2LQ04J4 (part before the first "-")
+set "SUGGEST="
+set "LAB_TAG="
+for /f "tokens=1 delims=-" %%a in ("!HOST_NAME!") do set "LAB_TAG=%%a"
+call :NORMALIZE_TAG
+if defined LAB_TAG set "SUGGEST=!_num!"
 
 set "LAB_TAG="
 if "!ARG_ROOM!"=="" goto :no_room_arg
@@ -112,8 +120,12 @@ echo     3056 - 3060   Classroom labs
 echo     3061          The Cave ^(upperclassmen lab^)
 echo     3068          Freshman lab
 echo     3085          ClockTower lab
-set "LAB_TAG="
-set /p "LAB_TAG=  Room number: "
+set "LAB_TAG=!SUGGEST!"
+if defined SUGGEST (
+    set /p "LAB_TAG=  Room number [press Enter for !SUGGEST!]: "
+) else (
+    set /p "LAB_TAG=  Room number: "
+)
 call :NORMALIZE_TAG
 if not defined LAB_TAG (
     echo   Not one of the lab rooms. Type just the number, e.g. 3060.
