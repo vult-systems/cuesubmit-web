@@ -1,6 +1,6 @@
 # CueSubmit Web - Project Status
 
-**Last Updated:** April 27, 2026
+**Last Updated:** May 1, 2026
 
 ## Current State: ✅ Production Ready
 
@@ -101,6 +101,17 @@ All three must be high enough or dispatch is throttled. See [Dispatch Throttle F
 
 ## Known Issues / TODO
 
+### 3. 🟡 Root Disk Growth (Monitor)
+
+The root `/` partition (98GB) can fill up over time. Main contributors:
+
+- Syslog (was ~4GB/day due to `P4DEBUG=server=3` — **fixed May 1, 2026**)
+- systemd journal (~4GB cap)
+- MongoDB logs (~6GB)
+- Docker layer cache
+
+Check monthly: `df -h /` on the server. If above 80%, clear rotated syslogs. See [Perforce Server Disk Management](#perforce-server-disk-management) in admin-operations.md.
+
 ### 1. 🟡 Job Names Too Long (Priority: Low)
 
 OpenCue generates verbose job names like:
@@ -120,6 +131,30 @@ Consider:
 - `SESSION_SECRET not set in production` warnings during build (cosmetic only)
 
 ## Completed Items
+
+### ✅ Perforce Submit Disk Space Fix (May 1, 2026)
+
+**Problem**: Students could not submit to Perforce — error: *"The filesystem 'TEMP' has only 124.8M free, but the server configuration requires at least 250M available."* The root `/` partition on the server was 100% full (98GB used).
+
+**Root cause**: `/etc/perforce/p4dctl.conf` had `P4DEBUG = "server=3"` — an extremely verbose debug level that logged every P4 server operation to syslog. This silently accumulated ~57GB of syslog files over ~2 months, filling the root partition.
+
+**Fixes applied:**
+
+| Fix | Command | Effect |
+|-----|---------|--------|
+| Lowered P4 temp threshold | `p4 configure set 'filesys.TEMP.min=100M'` | Unblocked submits immediately (server had 124.8M free) |
+| Disabled debug logging (live) | `p4 configure set 'server=0'` | Stopped syslog flood immediately, no restart needed |
+| Disabled debug logging (persistent) | `sed -i 's/server=3/server=0/' /etc/perforce/p4dctl.conf` | Survives p4d restarts |
+| Cleared rotated syslogs | `rm syslog.1 *.gz` + `truncate -s 0 syslog` | Freed 48GB — root went from 100% → 51% |
+
+**Key facts:**
+
+- p4d runs as a standalone process (PID-based, not systemd) — `p4 configure set` takes effect live without restart
+- Syslog files contain no production data — safe to delete anytime
+- `truncate` (not `rm`) on the active syslog file — rsyslog holds an open file handle; deleting the filename without truncating would not free space
+- `/angd_server_pool/perforce/tmp` created as a safe P4TMP override for future use if root fills again
+
+---
 
 ### ✅ Host Auto-Unlock + Per-Room Unlock Button (Apr 27, 2026)
 

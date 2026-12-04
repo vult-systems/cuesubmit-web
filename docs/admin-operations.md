@@ -25,6 +25,104 @@ Quick-reference for CueSubmit Web + OpenCue administration.
 
 ---
 
+## Perforce Server Disk Management
+
+### Partition Layout
+
+The production server has three separate storage pools. It is critical to understand which one is which:
+
+| Filesystem | Mount | Size | Notes |
+|-----------|-------|------|-------|
+| `/dev/mapper/ubuntu--vg-ubuntu--lv` | `/` (root) | 98GB | OS, logs, home dirs — **can fill up** |
+| `perforce_pool/p4data` | `/opt/perforce` | 5.4TB | P4 server data |
+| `angd_server_pool` | `/angd_server_pool` | 28TB | Render repo, P4 depot, backups |
+
+The root `/` partition is the danger zone. Syslog, journal, MongoDB logs, and Docker all write there by default.
+
+### Check Disk Usage
+
+```bash
+ssh perforce@10.50.35.83
+df -h                          # all partitions
+du -sh /var/log/*/ | sort -rh  # what's eating /var/log
+```
+
+### Key Perforce Configurables (set May 1, 2026)
+
+| Configurable | Value | Why |
+|---|---|---|
+| `filesys.TEMP.min` | `100M` | Default 250M was blocking submits when `/` was full |
+| `server` (debug level) | `0` | Was set to `3` via `P4DEBUG=server=3` in p4dctl.conf, flooding syslog at ~4GB/day |
+
+Verify current settings:
+
+```bash
+P4TMP=/angd_server_pool/perforce/tmp p4 -p 1666 -u cagarc12 configure show
+```
+
+### If Submits Fail with "TEMP filesystem has only X free"
+
+This means `/` is full again. Quick check:
+
+```bash
+df -h /
+du -sh /var/log/*/ | sort -rh  # syslogs usually the culprit
+```
+
+To clear rotated syslogs (safe — no production data):
+
+```bash
+sudo rm /var/log/syslog.1 /var/log/syslog.*.gz
+sudo truncate -s 0 /var/log/syslog   # truncate, NOT rm — rsyslog has it open
+```
+
+To lower the threshold temporarily while investigating:
+
+```bash
+P4TMP=/angd_server_pool/perforce/tmp p4 -p 1666 -u cagarc12 configure set 'filesys.TEMP.min=100M'
+```
+
+> **Important:** If `/` was recently at 100% full, PostgreSQL may have crashed. Check it too (see below).
+
+### If Hosts/Jobs Return a 500 Error (Cuebot Can't Reach Database)
+
+Symptom: Site shows "failed to reach host" or all API calls return 500.
+
+This means Cuebot lost its PostgreSQL connection — usually because Postgres crashed (often triggered by a full disk).
+
+**Step 1 — Check PostgreSQL:**
+
+```bash
+pg_isready -h 127.0.0.1 -p 5432
+pg_lsclusters
+```
+
+If status is `down`:
+
+```bash
+sudo pg_ctlcluster 16 main start
+```
+
+**Step 2 — Restart Cuebot** (HikariPool won't reconnect on its own):
+
+```bash
+sudo systemctl restart cuebot.service
+sudo systemctl status cuebot.service
+```
+
+Cuebot takes ~15 seconds to fully initialize after restart.
+
+### Root Cause: P4DEBUG server=3 in p4dctl.conf
+
+`/etc/perforce/p4dctl.conf` originally contained `P4DEBUG = "server=3"`, which logs every single P4 server operation to syslog. This filled the 98GB root disk with ~57GB of logs over ~2 months.
+
+This was fixed on May 1, 2026:
+
+1. `sed` changed `server=3` → `server=0` in `/etc/perforce/p4dctl.conf` (persists across p4d restarts)
+2. `p4 configure set 'server=0'` applied the change to the running server immediately (no restart needed)
+
+---
+
 ## Deploy
 
 ```bash
@@ -60,7 +158,7 @@ This system remotely deploys updated CueNimby/RQD files to render stations and a
 
 | Component | Location |
 |-----------|----------|
-| Deploy share | `\\10.40.14.25\RenderSourceRepository\Utility\OpenCue_Deploy` |
+| Deploy share | `\\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy` |
 | `UPDATE.bat` | `opencue/uiw3d_installers/OpenCue_Deploy/UPDATE.bat` |
 | `post-update.ps1` | `opencue/uiw3d_installers/OpenCue_Deploy/post-update.ps1` |
 | Publish script | `scripts/publish-to-share.ps1` |
@@ -921,7 +1019,7 @@ Jobs appear in OpenCue under **show: `maintenance`**, **shot: `rqd-update`**.
 
 - **Green frame** = host updated successfully, RQD restart scheduled
 - **Red/dead frame** = something failed — check the `.rqlog` file at:
-  `\\10.40.14.25\RenderOutputRepo\OpenCue\Logs\maintenance\rqd-update\logs\<job>\`
+  `\\10.50.35.83\RenderOutputRepo\OpenCue\Logs\maintenance\rqd-update\logs\<job>\`
 - **Pending frame** = host is LOCKED (CueNimby with user activity) — will dispatch when idle
 
 The DEPLOY-AS-ADMIN.bat log inside the frame log (`[DEPLOY] ...` lines) shows exactly where it failed. The UPDATE.bat log is written to `C:\OpenCue\logs\update.log` on the host itself.
@@ -936,7 +1034,7 @@ The DEPLOY-AS-ADMIN.bat log inside the frame log (`[DEPLOY] ...` lines) shows ex
 **Test on one host:**
 ```powershell
 $env:JWT_SECRET = "<secret>"
-$env:REST_GATEWAY_URL = "http://10.40.14.25:8448"
+$env:REST_GATEWAY_URL = "http://10.50.35.83:8448"
 $env:TARGET_HOST = "10.40.14.116"   # AD400-03, comma-separate for multiple
 $env:DRY_RUN = "0"
 node scripts/opencue-deploy.js
