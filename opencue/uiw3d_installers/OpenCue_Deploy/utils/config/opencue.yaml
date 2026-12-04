@@ -1,4 +1,4 @@
 cuebot.facility_default: local
 cuebot.facility:
   local:
-    - 10.40.14.25:8443
+    - 10.50.35.83:8443

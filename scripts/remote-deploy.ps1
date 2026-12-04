@@ -8,7 +8,7 @@
            .\scripts\publish-to-share.ps1
 
     2. Test on one machine (run UPDATE.bat as admin on that machine):
-           \\10.40.14.25\RenderSourceRepository\Utility\OpenCue_Deploy\UPDATE.bat
+           \\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy\UPDATE.bat
 
     3. Roll out to all farm hosts via OpenCue:
            docker exec cuesubmit-web node /app/scripts/opencue-deploy.js

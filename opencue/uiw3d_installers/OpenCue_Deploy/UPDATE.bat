@@ -27,7 +27,7 @@ color 0A
 :: ============================================================================
 
 set "UNC_BASE=%~1"
-if "!UNC_BASE!"=="" set "UNC_BASE=\\10.40.14.25\RenderSourceRepository\Utility\OpenCue_Deploy"
+if "!UNC_BASE!"=="" set "UNC_BASE=\\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy"
 
 :: /SILENT as second arg skips all pause calls (used when launched from a scheduled task)
 set "SILENT=%~2"

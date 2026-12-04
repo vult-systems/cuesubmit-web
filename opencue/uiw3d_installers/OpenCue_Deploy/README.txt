@@ -57,7 +57,7 @@ TYPICAL WORKFLOWS
 -----------------
 
   New machine (first-time setup):
-    1. Open File Explorer to \\10.40.14.25\RenderSourceRepository\Utility\OpenCue_Deploy
+    1. Open File Explorer to \\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy
     2. Right-click INSTALL.bat > "Run as administrator"
     3. Follow prompts (~10 min)
     4. Verify machine appears in the web admin host list

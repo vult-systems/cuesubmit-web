@@ -21,10 +21,10 @@
  *
  * Required environment variables:
  *   JWT_SECRET         Gateway auth secret
- *   REST_GATEWAY_URL   e.g. http://10.40.14.25:8448
+ *   REST_GATEWAY_URL   e.g. http://10.50.35.83:8448
  *
  * Optional environment variables:
- *   UNC_DEPLOY_SHARE   UNC path to deploy share (default: \\10.40.14.25\RenderSourceRepository\Utility\OpenCue_Deploy)
+ *   UNC_DEPLOY_SHARE   UNC path to deploy share (default: \\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy)
  *   DRY_RUN            Set to "1" to print the job XML without submitting
  *   TARGET_HOST        Comma-separated IPs to limit deployment, e.g. "10.40.14.116,10.40.14.106"
  */
@@ -66,7 +66,7 @@ async function gatewayCall(iface, method, body = {}) {
 // ---------------------------------------------------------------------------
 // Config
 // ---------------------------------------------------------------------------
-const UNC_SHARE       = process.env.UNC_DEPLOY_SHARE || '\\\\10.40.14.25\\RenderSourceRepository\\Utility\\OpenCue_Deploy';
+const UNC_SHARE       = process.env.UNC_DEPLOY_SHARE || '\\\\10.50.35.83\\RenderSourceRepository\\Utility\\OpenCue_Deploy';
 const DRY_RUN        = process.env.DRY_RUN === '1';
 // Comma-separated IPs for targeted rollout, e.g. "10.40.14.106,10.40.14.108"
 const TARGET_HOST    = process.env.TARGET_HOST || null;
