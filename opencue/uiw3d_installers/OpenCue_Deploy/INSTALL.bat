@@ -44,7 +44,7 @@ echo.
 :: --- Admin check ---
 net session >nul 2>&1 || (
     echo [ERROR] Run as Administrator
-    echo         Right-click INSTALL.bat ^> Run as administrator
+    echo         Double-click RUN-INSTALL.bat on the deploy share instead
     if "!SILENT!"=="0" pause
     exit /b 1
 )

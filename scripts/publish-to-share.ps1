@@ -41,6 +41,7 @@ $Files = @(
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\RUN-UPDATE.bat";              Dst = "RUN-UPDATE.bat" }
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\REMOTE-UPDATE.bat";           Dst = "REMOTE-UPDATE.bat" }
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\INSTALL.bat";                 Dst = "INSTALL.bat" }
+    @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\RUN-INSTALL.bat";             Dst = "RUN-INSTALL.bat" }
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\DIAGNOSE.bat";               Dst = "DIAGNOSE.bat" }
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\README.txt";                 Dst = "README.txt" }
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\LAUNCH-CUENIMBY.bat";         Dst = "LAUNCH-CUENIMBY.bat" }

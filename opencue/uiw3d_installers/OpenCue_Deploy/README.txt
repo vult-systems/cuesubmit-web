@@ -10,8 +10,15 @@ FILES ON THIS SHARE
                       - Copies all config files to C:\OpenCue\config\
                       - Registers Windows services via NSSM
                       - Run time: ~10 minutes
-                      - HOW TO RUN: right-click > "Run as administrator"
-                        (must be done while physically or RDP'd into the host)
+                      - HOW TO RUN: use RUN-INSTALL.bat (below), not this
+                        file directly
+
+  RUN-INSTALL.bat     Fresh install launcher
+                      - HOW TO RUN: DOUBLE-CLICK it from this share, while
+                        physically or RDP'd into the host.
+                        Do NOT use "Run as administrator".
+                      - Copies the install folder to the PC, then shows the
+                        admin prompt: sign in as  .\csadmin
 
   UPDATE.bat          Incremental update  (Python source files + config only)
                       - Copies source\rqd\*.py  and  source\cuenimby\*.py
@@ -66,8 +73,8 @@ TYPICAL WORKFLOWS
 
   New machine (first-time setup):
     1. Open File Explorer to \\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy
-    2. Right-click INSTALL.bat > "Run as administrator"
-    3. Follow prompts (~10 min)
+    2. Double-click RUN-INSTALL.bat (NOT "Run as administrator")
+    3. At the admin prompt sign in as  .\csadmin, then follow prompts (~10 min)
     4. Verify machine appears in the web admin host list
 
   Updating one machine by hand (e.g. after the server address changed):
