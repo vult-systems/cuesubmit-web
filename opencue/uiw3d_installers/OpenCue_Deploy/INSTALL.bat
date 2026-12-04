@@ -14,21 +14,21 @@ color 0A
 :: - Service account .\csadmin (same on every lab PC), PS Remoting enabled
 ::
 :: Usage:
-::   INSTALL.bat                         Interactive (prompts for lab number)
-::   INSTALL.bat /SILENT /LABNUM:404     Fully silent — no prompts, no pauses
+::   INSTALL.bat                         Interactive (asks for building + room)
+::   INSTALL.bat /SILENT /ROOM:FH3060    Fully silent — no prompts, no pauses
+::
+:: The room tag is building letters + room number, e.g. FH3060. It is never
+:: guessed from the computer name: machines can keep an old name (AD404-...)
+:: after moving to a new room.
 :: ============================================================================
 
 :: Parse arguments
 set "SILENT=0"
-set "ARG_LABNUM="
-for %%A in (%*) do (
-    if /i "%%A"=="/SILENT" set "SILENT=1"
-    if /i "%%A:~0,8"=="/LABNUM:" set "ARG_LABNUM=%%A:~8"
-)
-:: Re-parse /LABNUM: value properly (delayed expansion needed)
+set "ARG_ROOM="
 for %%A in (%*) do (
     set "_arg=%%A"
-    if /i "!_arg:~0,8!"=="/LABNUM:" set "ARG_LABNUM=!_arg:~8!"
+    if /i "!_arg!"=="/SILENT" set "SILENT=1"
+    if /i "!_arg:~0,6!"=="/ROOM:" set "ARG_ROOM=!_arg:~6!"
 )
 
 echo.
@@ -63,39 +63,60 @@ set "RQD_PORT=8444"
 set "DEFAULT_PASS=Adam12-angd"
 
 :: ============================================================================
-:: Lab / room auto-detection
+:: Building + room (always entered, never guessed from the computer name)
 :: ============================================================================
 echo [Lab Setup]
-
-:: If /LABNUM was passed on the command line, use it directly
-if not "!ARG_LABNUM!"=="" (
-    set "LABNUM=!ARG_LABNUM!"
-    echo   Lab number from argument: !LABNUM!
-    goto :lab_detected
-)
-
-:: Auto-detect room number from the computer name (AD400-BYWXK44 -> 400)
-set "LABNUM="
 for /f "tokens=*" %%h in ('hostname') do set "HOST_NAME=%%h"
 echo   Computer name: !HOST_NAME!
-if /i "!HOST_NAME:~0,2!"=="AD" set "LABNUM=!HOST_NAME:~2,3!"
-echo !LABNUM!| findstr /r "^[0-9][0-9][0-9]$" >nul || set "LABNUM="
 
-if "%LABNUM%"=="" (
-    echo   Could not auto-detect room number from username.
-    if "!SILENT!"=="1" (
-        echo   [ERROR] /SILENT mode requires /LABNUM:NNN argument.
-        exit /b 1
-    )
-    set /p "LABNUM=Enter room number (e.g., 400, 404, 405): "
-    if "!LABNUM!"=="" set "LABNUM=400"
-) else (
-    echo   Auto-detected room: %LABNUM%
+:: Show what an earlier install recorded, so a moved machine is easy to spot
+set "OLD_LAB="
+for /f "tokens=3" %%v in ('reg query "HKLM\SOFTWARE\UIW3D" /v Lab 2^>nul ^| findstr /i "REG_SZ"') do set "OLD_LAB=%%v"
+if defined OLD_LAB echo   Previously installed as room: !OLD_LAB!  ^(will be replaced^)
+
+set "LAB_TAG="
+if "!ARG_ROOM!"=="" goto :no_room_arg
+set "LAB_TAG=!ARG_ROOM!"
+call :NORMALIZE_TAG
+if defined LAB_TAG (
+    echo   Room from argument: !LAB_TAG!
+    goto :lab_detected
 )
+echo   [ERROR] /ROOM:!ARG_ROOM! is not valid. Use building letters + room number, e.g. /ROOM:FH3060
+if "!SILENT!"=="0" pause
+exit /b 1
+
+:no_room_arg
+if "!SILENT!"=="1" (
+    echo   [ERROR] /SILENT mode requires /ROOM:^<building+room^>, e.g. /ROOM:FH3060
+    exit /b 1
+)
+
+set "ASK_COUNT=0"
+:ask_room
+set /a ASK_COUNT+=1
+if !ASK_COUNT! GTR 5 (
+    echo   [ERROR] No valid room entered. Re-run RUN-INSTALL.bat to try again.
+    pause
+    exit /b 1
+)
+echo.
+set "BLDG="
+set "ROOMNUM="
+set /p "BLDG=  Building letters (e.g. FH): "
+set /p "ROOMNUM=  Room number (e.g. 3060): "
+set "LAB_TAG=!BLDG!!ROOMNUM!"
+call :NORMALIZE_TAG
+if not defined LAB_TAG (
+    echo   That doesn't look right: use letters for the building and digits for the room.
+    goto :ask_room
+)
+set "CONFIRM="
+set /p "CONFIRM=  Room tag will be !LAB_TAG!  -  correct? (Y/N): "
+if /i not "!CONFIRM!"=="Y" goto :ask_room
 
 :lab_detected
 
-set "LAB_TAG=AD%LABNUM%"
 set "SERVICE_USER=.\csadmin"
 set "SERVICE_PASS=%DEFAULT_PASS%"
 
@@ -315,3 +336,16 @@ echo  ============================================
 
 if "!SILENT!"=="0" pause
 endlocal
+exit /b 0
+
+:: ============================================================================
+:NORMALIZE_TAG
+:: Uppercase LAB_TAG and drop spaces/hyphens ("fh 3060" -> "FH3060").
+:: Clears LAB_TAG unless it is building letters followed by room digits.
+if not defined LAB_TAG exit /b 0
+set "LAB_TAG=!LAB_TAG: =!"
+set "LAB_TAG=!LAB_TAG:-=!"
+if not defined LAB_TAG exit /b 0
+for %%L in (A B C D E F G H I J K L M N O P Q R S T U V W X Y Z) do set "LAB_TAG=!LAB_TAG:%%L=%%L!"
+echo !LAB_TAG!| findstr /r /x "[A-Z][A-Z]*[0-9][0-9]*" >nul || set "LAB_TAG="
+exit /b 0
