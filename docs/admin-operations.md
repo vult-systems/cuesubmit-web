@@ -196,7 +196,7 @@ http://YOUR_SERVER_IP:3000/admin/deploy
 # Select host, click Deploy
 
 # Via command line (target host by IP)
-$env:TARGET_HOST = "10.40.14.239"
+$env:TARGET_HOST = "10.50.35.104"
 node scripts/opencue-deploy.js
 ```
 
@@ -264,7 +264,7 @@ curl -s http://YOUR_SERVER_IP:3000/api/admin/hosts/auto-unlock \
 
 Response:
 ```json
-{ "unlocked": [{"id": "...", "name": "10.40.14.x"}], "count": 3, "errors": [] }
+{ "unlocked": [{"id": "...", "name": "10.50.35.x"}], "count": 3, "errors": [] }
 ```
 
 > **Only NIMBY_LOCKED** hosts are auto-unlocked. Admin-set `LOCKED` hosts require the per-room button or individual toggle.
@@ -279,20 +279,14 @@ Hosts that are permanently gone (decommissioned machines, WiFi dropouts that nev
 
 Active hosts re-register automatically with Cuebot when RQD pings in, so it's safe to delete anything that's been down for weeks.
 
-Typical permanently dead hosts (as of Apr 2026):
-
-| IP | Notes |
-|----|-------|
-| `10.40.14.180` | DOWN since Dec 10, 2025 — decommissioned |
-| `10.40.14.39` | DOWN since Dec 12, 2025 — decommissioned |
-| `172.18.218.228` | Docker bridge subnet IP — registered accidentally from a container, not a real host |
+A host with a `172.18.x.x` address is a Docker bridge IP registered accidentally from a container, not a real machine; delete it.
 
 ### Diagnose a Single DOWN Host
 
 If a host went DOWN recently (e.g., after a deploy):
 ```bash
 # Ping it
-ping 10.40.14.238
+ping 10.50.35.104
 
 # Check if RQD Windows service is running (from the server — adjust path if needed)
 # The host needs to be reachable and have WMI enabled
@@ -355,7 +349,6 @@ PGPASSWORD=$OPENCUE_DB_PASSWORD psql -U cuebot -h 127.0.0.1 -d cuebot_local
 When a show is created via the web UI (`POST /api/shows`), it automatically:
 1. Subscribes to `local.general` allocation with burst = 2000 cores
 2. Sets `defaultMaxCores` to 2000 cores
-3. Exception: shows starting with `sndbx` subscribe to `local.ad405` instead
 
 ### Check Show Subscriptions
 
@@ -392,7 +385,7 @@ curl -s http://localhost:3000/api/migrate-subscriptions \
   -H "Cookie: session=<admin_session_cookie>"
 ```
 
-This sets `defaultMaxCores=2000` for all shows, ensures each has a subscription to `local.general` (or `local.ad405` for sndbx), and removes stale per-room subscriptions.
+This sets `defaultMaxCores=2000` for all shows, ensures each has a subscription to `local.general`, and removes stale per-room subscriptions.
 
 ### Delete a Show
 
@@ -958,7 +951,7 @@ ssh YOUR_SSH_USER@YOUR_SERVER_IP "docker restart cuesubmit-web"
 
 ## Farm-Wide RQD/CueNimby Deployment
 
-The render farm is updated remotely by submitting OpenCue jobs that run `DEPLOY-AS-ADMIN.bat` on each host. No WinRM, no manual admin login needed.
+The render farm is updated remotely by submitting OpenCue jobs that run `REMOTE-UPDATE.bat` on each host. No WinRM, no manual admin login needed.
 
 ### How it works
 
@@ -967,9 +960,9 @@ opencue-deploy.js   →   LaunchSpec (OpenCue job)
                                ↓
                     Cuebot dispatches frame to host
                                ↓
-                    RQD runs: DEPLOY-AS-ADMIN.bat <share>
+                    RQD runs: REMOTE-UPDATE.bat <share>
                                ↓
-                    schtasks /create → OC_Deploy task (runs as csadminXXX, elevated)
+                    schtasks /create → OC_Update task (runs as csadmin, elevated)
                     schtasks /run   → fires immediately
                                ↓
                     UPDATE.bat copies sources + configs
@@ -984,7 +977,7 @@ All files are published from this repo via `scripts/publish-to-share.ps1`:
 
 | Path on share | Purpose |
 |---|---|
-| `DEPLOY-AS-ADMIN.bat` | Entry point called by RQD; creates elevated schtask |
+| `REMOTE-UPDATE.bat` | Entry point called by RQD; creates elevated schtask |
 | `UPDATE.bat` | Does the actual copy + restart scheduling |
 | `source\rqd\rqnimby.py` | CueNimby integration shim for RQD |
 | `source\rqd\rqconstants.py` | RQD constants |
@@ -993,23 +986,9 @@ All files are published from this repo via `scripts/publish-to-share.ps1`:
 | `source\config\rqd.conf` | RQD config |
 | `source\config\StartCueNimby.vbs` | Startup launcher for CueNimby |
 
-### Admin account pattern
+### Admin account
 
-Each room has a local admin account used for elevated installs:
-
-| Hostname pattern | Admin username | Password |
-|---|---|---|
-| `AD400-*` | `AD400-BYWXK44\csadmin400` | `Adam12-angd` |
-| `AD404-*` | `AD404-XXXXXX\csadmin404` | `Adam12-angd` |
-| `AD407-*` | `AD407-XXXXXX\csadmin407` | `Adam12-angd` |
-| `AD415-*` | `AD415-XXXXXX\csadmin415` | `Adam12-angd` |
-
-`DEPLOY-AS-ADMIN.bat` derives the room number from the hostname automatically:
-```bat
-for /f "tokens=*" %%h in ('hostname') do set "HOST=%%h"
-set "ROOM=!HOST:~2,3!"    :: e.g. AD400-BYWXK44 → 400
-set "ADMIN_FULL=!HOST!\csadmin!ROOM!"
-```
+Every lab PC has the same local admin account, `.\csadmin` (password from the team's password store, not this repo). `REMOTE-UPDATE.bat` uses it as `%HOST%\csadmin`, and the RQD service logs on as it.
 
 > **Note:** `%COMPUTERNAME%` is NOT passed through by the RQD subprocess — must use `hostname` command.
 
@@ -1022,7 +1001,7 @@ Jobs appear in OpenCue under **show: `maintenance`**, **shot: `rqd-update`**.
   `\\10.50.35.83\RenderOutputRepo\OpenCue\Logs\maintenance\rqd-update\logs\<job>\`
 - **Pending frame** = host is LOCKED (CueNimby with user activity) — will dispatch when idle
 
-The DEPLOY-AS-ADMIN.bat log inside the frame log (`[DEPLOY] ...` lines) shows exactly where it failed. The UPDATE.bat log is written to `C:\OpenCue\logs\update.log` on the host itself.
+The REMOTE-UPDATE.bat log inside the frame log (`[DEPLOY] ...` lines) shows exactly where it failed. The UPDATE.bat log is written to `C:\OpenCue\logs\update.log` on the host itself.
 
 ### Running a deployment
 
@@ -1035,14 +1014,14 @@ The DEPLOY-AS-ADMIN.bat log inside the frame log (`[DEPLOY] ...` lines) shows ex
 ```powershell
 $env:JWT_SECRET = "<secret>"
 $env:REST_GATEWAY_URL = "http://10.50.35.83:8448"
-$env:TARGET_HOST = "10.40.14.116"   # AD400-03, comma-separate for multiple
+$env:TARGET_HOST = "10.50.35.104"   # FH3060-01, comma-separate for multiple
 $env:DRY_RUN = "0"
 node scripts/opencue-deploy.js
 ```
 
 **Test on a small group:**
 ```powershell
-$env:TARGET_HOST = "10.40.14.106,10.40.14.108"   # AD404-05, AD404-07
+$env:TARGET_HOST = "<ip>,<ip>"   # comma-separated IPs from the Hosts page
 node scripts/opencue-deploy.js
 ```
 
@@ -1052,7 +1031,7 @@ Remove-Item Env:TARGET_HOST -ErrorAction SilentlyContinue
 node scripts/opencue-deploy.js
 ```
 
-The script auto-resolves each IP to its OpenCue host tag (e.g. `AD400-03`) and submits one pinned job per host. Farm-wide mode submits one multi-frame job.
+The script auto-resolves each IP to its OpenCue host tag (e.g. `FH3060-01`) and submits one pinned job per host. Farm-wide mode submits one multi-frame job.
 
 ### Common failure modes
 

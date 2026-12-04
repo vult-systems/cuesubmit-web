@@ -79,6 +79,6 @@ if ($failed -gt 0) { Write-Host "Failed    : $failed files" -ForegroundColor Red
 
 $share = '\\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy'
 Write-Host ""
-Write-Host "Done. Test on AD415-INST by running as admin on that machine:"
-Write-Host "  $share\UPDATE.bat"
+Write-Host "Done. Test on one lab PC by double-clicking (not Run as administrator):"
+Write-Host "  $share\RUN-UPDATE.bat"
 Write-Host ""

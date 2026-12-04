@@ -26,7 +26,7 @@
  * Optional environment variables:
  *   UNC_DEPLOY_SHARE   UNC path to deploy share (default: \\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy)
  *   DRY_RUN            Set to "1" to print the job XML without submitting
- *   TARGET_HOST        Comma-separated IPs to limit deployment, e.g. "10.40.14.116,10.40.14.106"
+ *   TARGET_HOST        Comma-separated IPs to limit deployment, e.g. "10.50.35.104,<ip>"
  */
 
 const crypto = require('crypto');
@@ -68,7 +68,7 @@ async function gatewayCall(iface, method, body = {}) {
 // ---------------------------------------------------------------------------
 const UNC_SHARE       = process.env.UNC_DEPLOY_SHARE || '\\\\10.50.35.83\\RenderSourceRepository\\Utility\\OpenCue_Deploy';
 const DRY_RUN        = process.env.DRY_RUN === '1';
-// Comma-separated IPs for targeted rollout, e.g. "10.40.14.106,10.40.14.108"
+// Comma-separated IPs for targeted rollout, e.g. "10.50.35.104,<ip>"
 const TARGET_HOST    = process.env.TARGET_HOST || null;
 const TARGET_HOSTS   = TARGET_HOST ? TARGET_HOST.split(',').map(s => s.trim()).filter(Boolean) : null;
 
@@ -86,7 +86,7 @@ const TARGET_HOSTS   = TARGET_HOST ? TARGET_HOST.split(',').map(s => s.trim()).f
 // This is how large-scale maintenance is typically done in OpenCue.
 
 // Build a single-frame job XML pinned to one specific host tag.
-// tag: the OpenCue host tag to pin to (e.g. "AD404-05"), or null for farm-wide.
+// tag: the OpenCue host tag to pin to (e.g. "FH3060-05"), or null for farm-wide.
 const SHOW = 'maintenance';
 const SHOT = 'rqd-update';
 
@@ -121,11 +121,11 @@ async function main() {
   console.error('Fetching host list from OpenCue...');
   const result = await gatewayCall('host.HostInterface', 'GetHosts', { r: {} });
   const allHosts = result?.hosts?.hosts || [];
-  // Build IP -> specific host tag map (e.g. "10.40.14.116" -> "AD400-03")
+  // Build IP -> specific host tag map (e.g. "10.50.35.104" -> "FH3060-01")
   const ipToTag = {};
   for (const h of allHosts) {
-    // Specific tag is the one matching /^AD\d+-\d+$/ (e.g. AD400-03, AD404-05)
-    const specific = (h.tags || []).find(t => /^AD\d+-\d+$/.test(t));
+    // Machine tag: building/room + "-" + machine number (e.g. FH3060-01, FH3061-INST)
+    const specific = (h.tags || []).find(t => /^[A-Za-z]+\d+-\w+$/.test(t));
     if (specific) ipToTag[h.name] = specific;
   }
 

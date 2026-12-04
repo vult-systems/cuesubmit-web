@@ -159,8 +159,8 @@ interface HostMetadata {
   updated_at: string;
 }
 
-// Extract display ID from tags (e.g., "AD415-05" from ["general", "AD415", "AD415-05"])
-// Matches tags like AD400-01, AD415-INST — a letters+digits prefix, hyphen, then suffix
+// Extract display ID from tags (e.g., "FH3060-05" from ["general", "FH3060", "FH3060-05"])
+// Matches tags like FH3060-01, FH3061-INST — a letters+digits prefix, hyphen, then suffix
 function getDisplayIdFromTags(tags: string[]): string | null {
   if (!tags || tags.length === 0) return null;
   // Find the most specific tag: room prefix + hyphen + identifier (number or INST etc.)
@@ -394,7 +394,7 @@ export default function HostsPage() {
     return getDisplayIdFromTags(host.tags || []);
   }, []);
 
-  // Helper to extract group prefix from tag-derived ID (e.g., "AD400" from "AD400-01")
+  // Helper to extract group prefix from tag-derived ID (e.g., "FH3060" from "FH3060-01")
   const getGroupFromHost = useCallback((host: Host) => {
     const displayId = getDisplayIdForHost(host);
     if (!displayId) return "Unassigned";
@@ -402,7 +402,7 @@ export default function HostsPage() {
     return parts[0] || "Unassigned";
   }, [getDisplayIdForHost]);
 
-  // Group hosts by ID prefix (e.g., AD400, AD404)
+  // Group hosts by ID prefix (e.g., FH3060, FH3061)
   const hostsByGroup = useMemo(() => {
     const filtered = hosts.filter((h) => {
       // Text search filter
@@ -663,7 +663,7 @@ export default function HostsPage() {
                       const memoryUsed = host.memory - host.idleMemory;
                       const isRendering = coresUsed > 0 && isUp;
 
-                      // Derive display ID from tags (e.g., AD415-05)
+                      // Derive display ID from tags (e.g., FH3060-05)
                       const displayId = getDisplayIdForHost(host) || "-";
                       // Hostname from DNS, displayed uppercase
                       const hostname = host.hostname ? host.hostname.toUpperCase() : "-";

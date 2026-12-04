@@ -16,7 +16,7 @@ The web-based job submission and monitoring interface for OpenCue is fully funct
 - ✅ **Frame preview** — Right-side 480px panel showing rendered frame images (PNG/JPG/EXR/TIFF/HDR/DPX), scans output dir + subdirectories, server-side ffmpeg conversion for non-browser formats
 - ✅ **Archived job previews** — Output directory extracted from RQD log files for completed/archived jobs
 - ✅ **P4 Sync** — One-click Perforce depot sync from submit page header, with loading/success/error visual feedback
-- ✅ **Host management** — Lab grouping by tag-derived display ID (e.g., `AD415-05`), uppercase hostname display, host deletion via UI, per-room unlock button, auto-unlock idle NIMBY hosts, status filter chips
+- ✅ **Host management** — Lab grouping by tag-derived display ID (e.g., `FH3060-05`), uppercase hostname display, host deletion via UI, per-room unlock button, auto-unlock idle NIMBY hosts, status filter chips
 - ✅ **User permissions** — Role-based (admin/instructor/student). Students: submit, kill, pause, retry, eat, view own jobs
 - ✅ **Render logs** — UNC-to-Linux path conversion, Docker + Windows dev support
 - ✅ **Scene/output file browsers** — Browse render source and output repos from submit form
@@ -66,28 +66,29 @@ ssh YOUR_SSH_USER@YOUR_SERVER_IP "docker logs --tail 50 cuesubmit-web"
 
 ## Render Farm Status
 
-### Labs (6 rooms, ~100 hosts in local.general)
+### Labs (FH building, all hosts in local.general)
 
-| Room | Hosts | Cores/Host | Tags | Example Display ID |
-|------|-------|-----------|------|--------------------|
-| AD400 | ~8 | 28 | `general`, `AD400`, `AD400-NN` | `AD400-01` |
-| AD404 | ~15 | 28 | `general`, `AD404`, `AD404-NN` | `AD404-12` |
-| AD405 | ~15 | 28 | `general`, `AD405`, `AD405-NN` | `AD405-INST` |
-| AD406 | ~15 | 28 | `general`, `AD406`, `AD406-NN` | `AD406-03` |
-| AD407 | ~15 | 28 | `general`, `AD407`, `AD407-NN` | `AD407-07` |
-| AD415 | ~17 | 28 | `general`, `AD415`, `AD415-NN` | `AD415-05` |
+The labs moved from the AD building to FH in Dec 2026; the old AD rooms, hosts and per-room allocations were removed.
 
-> **Display IDs are derived from tags.** The hosts page extracts the most specific tag matching `LETTERS+DIGITS-SUFFIX` (e.g., `AD415-05`) and uses it as the display ID. No metadata DB lookup needed.
+| Room | Lab | Tags | Example Display ID |
+|------|-----|------|--------------------|
+| FH3056 – FH3060 | Classroom labs | `general`, `FH3060`, `FH3060-NN` | `FH3060-01` |
+| FH3061 | The Cave (upperclassmen lab) | `general`, `FH3061`, `FH3061-NN` | `FH3061-01` |
+| FH3068 | Freshman lab | `general`, `FH3068`, `FH3068-NN` | `FH3068-01` |
+| FH3085 | ClockTower lab | `general`, `FH3085`, `FH3085-NN` | `FH3085-01` |
+
+The room tag comes from `INSTALL.bat` (it asks for the room number; the list is `KNOWN_ROOMS` there). The machine tag (`FH3060-NN`) is added on the Hosts page.
+
+> **Display IDs are derived from tags.** The hosts page extracts the most specific tag matching `LETTERS+DIGITS-SUFFIX` (e.g., `FH3060-05`) and uses it as the display ID. No metadata DB lookup needed.
 
 ### Allocation Model
 
-- **`local.general`** — Universal allocation containing all lab machines. All shows subscribe to this.
-- **`local.ad405`** — Used only by the `sndbx` (sandbox) show.
-- Per-room allocations (`local.ad400`, `local.ad404`, etc.) exist but are not used for show subscriptions.
+- **`local.general`** — Universal allocation containing all lab machines. All shows subscribe to this, including `sndbx`.
+- There are no per-room allocations; target a room with layer tags (below).
 
 ### Tag-Based Dispatch
 
-To target a specific room, set the layer's `<tags>` to the room name (e.g., `AD415`). OpenCue matches hosts whose tag set **contains** the layer tag. To target all machines, use `general`.
+To target a specific room, set the layer's `<tags>` to the room name (e.g., `FH3060`). OpenCue matches hosts whose tag set **contains** the layer tag. To target all machines, use `general`.
 
 ### Dispatch Limits (Configured Apr 2026)
 
@@ -166,7 +167,7 @@ Consider:
 
 2. **Auto-unlock (frontend)** — The Hosts page triggers auto-unlock automatically: 30 seconds after the page loads (grace period so the page settles), then every 5 minutes. Silent when nothing to unlock; shows a toast like *"Auto-unlocked 3 idle hosts"* and refreshes the table when hosts were actually cleared.
 
-3. **Per-room unlock button** — When a room (`GroupedSection`) contains any locked or NIMBY_LOCKED hosts, an amber *"Unlock room"* button appears in the section header. Clicking it bulk-unlocks all locked hosts in that room in parallel (shown with a loading spinner), then shows a summary toast (`"Unlocked 12 hosts in AD404"`). If any hosts fail (e.g., host is DOWN), a warning toast shows the count. Clicking the button does not collapse/expand the room section.
+3. **Per-room unlock button** — When a room (`GroupedSection`) contains any locked or NIMBY_LOCKED hosts, an amber *"Unlock room"* button appears in the section header. Clicking it bulk-unlocks all locked hosts in that room in parallel (shown with a loading spinner), then shows a summary toast (`"Unlocked 12 hosts in FH3060"`). If any hosts fail (e.g., host is DOWN), a warning toast shows the count. Clicking the button does not collapse/expand the room section.
 
 4. **Status filter chips** — `All / UP / Locked / Down` filter chips added above the host table. `Locked` and `Down` chips only appear when at least one host is in that state. Clicking `Down` is the fastest way to isolate dead machines for deletion. The page subtitle also surfaces locked count (amber) and down count (red) at a glance.
 
@@ -227,7 +228,7 @@ Consider:
 
 | Change | Detail |
 |--------|--------|
-| Tag extraction | Regex `/^[A-Za-z]+\d+-\w+$/` finds tags like `AD415-05`, `AD405-INST` |
+| Tag extraction | Regex `/^[A-Za-z]+\d+-\w+$/` finds tags like `FH3060-05`, `FH3061-INST` |
 | Hostname display | Shown in uppercase (e.g., `C751M34`) via `.toUpperCase()` |
 | Swap column | Removed from hosts table |
 | Host-lookup route | Simplified — derives display ID from tags, removed DNS reverse lookup and metadata DB dependency |

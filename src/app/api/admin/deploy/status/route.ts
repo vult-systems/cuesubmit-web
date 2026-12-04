@@ -24,7 +24,7 @@ export async function GET() {
     // Jobs in the maintenance show filter to rqd-update shot.
     // Actual OpenCue job name format (Cuebot rewrites it):
     //   maintenance-rqd_update-{user}_{show}_{shot}_{timestamp}_{tag}
-    // e.g. maintenance-rqd_update-sysadmin_maintenance_rqd_update_2026_04_21_21_12_ad404_11
+    // e.g. maintenance-rqd_update-sysadmin_maintenance_rqd_update_2026_12_04_21_12_fh3060_11
     const { jobs } = await getJobs({ show: DEPLOY_SHOW, includeFinished: true });
 
     console.log(`[deploy/status] show=${DEPLOY_SHOW} includeFinished=true → ${jobs.length} jobs`);
