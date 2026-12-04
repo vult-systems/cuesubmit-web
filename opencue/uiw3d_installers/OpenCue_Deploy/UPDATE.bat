@@ -29,6 +29,9 @@ color 0A
 set "UNC_BASE=%~1"
 if "!UNC_BASE!"=="" set "UNC_BASE=\\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy"
 
+:: Server that hosts Cuebot and the render output share
+set "CUEBOT_IP=10.50.35.83"
+
 :: /SILENT as second arg skips all pause calls (used when launched from a scheduled task)
 set "SILENT=%~2"
 
@@ -60,8 +63,12 @@ if errorlevel 1 (
 :: ----------------------------------------------------------------------------
 :: Authenticate to the UNC deploy share
 :: ----------------------------------------------------------------------------
-call :LOG "Connecting to share..."
-net use "!UNC_BASE!" /user:perforce uiw3d >nul 2>&1
+:: RUN-UPDATE.bat passes a local copy instead of the share; only authenticate
+:: when the source really is a UNC path.
+if "!UNC_BASE:~0,2!"=="\\" (
+    call :LOG "Connecting to share..."
+    net use "!UNC_BASE!" /user:perforce uiw3d >nul 2>&1
+)
 
 if not exist "!UNC_BASE!\source\rqd\" (
     call :LOG "ERROR: Cannot reach !UNC_BASE!\source\rqd\"
@@ -135,6 +142,15 @@ for /f "tokens=*" %%u in ('dir /b C:\Users ^| findstr /v /i "Public Default"') d
     )
 )
 call :LOG "Config files OK."
+echo.
+
+:: ----------------------------------------------------------------------------
+:: Server address
+:: (POST-UPDATE.ps1 writes the Cuebot address into rqd.conf before restarting
+::  RQD, using cuebot_host from the cuenimby.json copied above.)
+:: ----------------------------------------------------------------------------
+call :LOG "Saving render output share credentials for !CUEBOT_IP!..."
+cmdkey /add:!CUEBOT_IP! /user:perforce /pass:uiw3d >nul 2>&1
 echo.
 
 :: ----------------------------------------------------------------------------

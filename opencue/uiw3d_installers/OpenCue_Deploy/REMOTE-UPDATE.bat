@@ -6,11 +6,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 ::
 :: Launched by the OpenCue RQD render frame (non-admin context).
 :: Creates a scheduled task that runs UPDATE.bat elevated as the local admin
-:: account (.\csadminXXX), then immediately triggers it.
-::
-:: The local admin username is derived from the computer name:
-::   AD400-BYWXK44  ->  room=400  ->  .\csadmin400
-::   AD415-XXXXXXXX ->  room=415  ->  .\csadmin415
+:: account (.\csadmin, the same on every lab PC), then immediately triggers it.
 ::
 :: Usage (called from RQD frame command):
 ::   REMOTE-UPDATE.bat \\<server>\<share>
@@ -21,12 +17,10 @@ if "!SHARE!"=="" set "SHARE=\\10.50.35.83\RenderSourceRepository\Utility\OpenCue
 
 :: COMPUTERNAME is not passed through by RQD — use 'hostname' command instead
 for /f "tokens=*" %%h in ('hostname') do set "HOST=%%h"
-:: Derive room number from hostname (chars 2-4, e.g. AD400-BYWXK44 -> 400)
-set "ROOM=!HOST:~2,3!"
 set "PASS=Adam12-angd"
 
 :: schtasks /ru requires COMPUTERNAME\username for local accounts
-set "ADMIN_FULL=!HOST!\csadmin!ROOM!"
+set "ADMIN_FULL=!HOST!\csadmin"
 
 echo.
 echo [UPDATE] Host:   !HOST!

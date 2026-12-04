@@ -38,10 +38,11 @@ COPY --from=builder /app/public ./public
 # Deploy payload — bundled so the publish-to-share API works from production.
 # Files are pre-arranged to match the share directory structure.
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/UPDATE.bat              ./deploy-payload/UPDATE.bat
-COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/DEPLOY-AS-ADMIN.bat     ./deploy-payload/DEPLOY-AS-ADMIN.bat
+COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/RUN-UPDATE.bat          ./deploy-payload/RUN-UPDATE.bat
+COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/REMOTE-UPDATE.bat     ./deploy-payload/REMOTE-UPDATE.bat
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/DIAGNOSE.bat            ./deploy-payload/DIAGNOSE.bat
-COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/LaunchCueNimby.bat      ./deploy-payload/LaunchCueNimby.bat
-COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/post-update.ps1         ./deploy-payload/post-update.ps1
+COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/LAUNCH-CUENIMBY.bat      ./deploy-payload/LAUNCH-CUENIMBY.bat
+COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/POST-UPDATE.ps1         ./deploy-payload/POST-UPDATE.ps1
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/TEST-CUEBOT.py         ./deploy-payload/TEST-CUEBOT.py
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/utils/config/cuenimby.json    ./deploy-payload/source/config/cuenimby.json
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/utils/config/opencue.yaml     ./deploy-payload/source/config/opencue.yaml

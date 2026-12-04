@@ -91,7 +91,7 @@ const SHOW = 'maintenance';
 const SHOT = 'rqd-update';
 
 function buildJobXml(uncShare, tag = null, suffix = '') {
-  const cmd = `cmd.exe /c ${uncShare}\\DEPLOY-AS-ADMIN.bat ${uncShare}`;
+  const cmd = `cmd.exe /c ${uncShare}\\REMOTE-UPDATE.bat ${uncShare}`;
   const timestamp = new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-');
   const jobName = `${SHOW}-${SHOT}-${timestamp}${suffix ? '-' + suffix : ''}`;
   const tagsXml = tag ? `<tags>${tag}</tags>` : ``;
@@ -101,7 +101,7 @@ function buildJobXml(uncShare, tag = null, suffix = '') {
 
 // Build a multi-frame farm-wide job (no tag pinning — one frame per eligible host).
 function buildFarmJobXml(uncShare, hostCount) {
-  const cmd = `cmd.exe /c ${uncShare}\\DEPLOY-AS-ADMIN.bat ${uncShare}`;
+  const cmd = `cmd.exe /c ${uncShare}\\REMOTE-UPDATE.bat ${uncShare}`;
   const timestamp = new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-');
   const jobName = `${SHOW}-${SHOT}-farm-${timestamp}`;
   return `<?xml version="1.0"?><!DOCTYPE spec PUBLIC "SPI Cue Specification Language" "http://localhost:8080/spcue/dtd/cjsl-1.13.dtd"><spec><facility>local</facility><show>${SHOW}</show><shot>${SHOT}</shot><user>sysadmin</user><job name="${jobName}"><paused>false</paused><priority>99</priority><maxretries>1</maxretries><maxcores>100</maxcores><autoeat>false</autoeat><os>Windows</os><env></env><layers><layer name="deploy" type="Render"><cmd>${cmd}</cmd><range>1-${hostCount}</range><chunk>1</chunk><cores>1</cores><memory>1g</memory><services><service>maya</service></services></layer></layers></job></spec>`;

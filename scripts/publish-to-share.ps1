@@ -38,6 +38,7 @@ $Files = @(
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\utils\config\StartCueNimby.vbs"; Dst = "source\config\StartCueNimby.vbs" }
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\utils\config\rqd.conf";       Dst = "source\config\rqd.conf" }
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\UPDATE.bat";                  Dst = "UPDATE.bat" }
+    @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\RUN-UPDATE.bat";              Dst = "RUN-UPDATE.bat" }
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\REMOTE-UPDATE.bat";           Dst = "REMOTE-UPDATE.bat" }
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\INSTALL.bat";                 Dst = "INSTALL.bat" }
     @{ Src = "opencue\uiw3d_installers\OpenCue_Deploy\DIAGNOSE.bat";               Dst = "DIAGNOSE.bat" }

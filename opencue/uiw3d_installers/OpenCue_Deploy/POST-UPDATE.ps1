@@ -62,6 +62,33 @@ Write-Dbg "============================================================"
 Write-Dbg ""
 
 # ---------------------------------------------------------------------------
+# 0. Point RQD at the Cuebot server named in cuenimby.json.
+#    rqd.conf's OVERRIDE_CUEBOT takes precedence over the CUEBOT_HOSTNAME
+#    environment variable, which a service only re-reads after a reboot.
+# ---------------------------------------------------------------------------
+$RQD_CONF = "C:\OpenCue\config\rqd.conf"
+try {
+    $cuebot = (Get-Content $CONFIG -Raw | ConvertFrom-Json).cuebot_host
+    if (-not $cuebot) { throw "cuebot_host missing from $CONFIG" }
+    if (Test-Path $RQD_CONF) {
+        $lines = @(Get-Content $RQD_CONF | Where-Object { $_ -notmatch '^\s*(OVERRIDE_CUEBOT|CUEBOT_HOSTNAME)\s*=' })
+        $idx = -1
+        for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i].Trim() -eq '[Override]') { $idx = $i; break } }
+        if ($idx -lt 0) { $lines = @('[Override]') + $lines; $idx = 0 }
+        $new = @($lines[0..$idx]) + @("OVERRIDE_CUEBOT=$cuebot", "CUEBOT_HOSTNAME=$cuebot")
+        if ($idx -lt $lines.Count - 1) { $new += $lines[($idx + 1)..($lines.Count - 1)] }
+        Set-Content -Path $RQD_CONF -Value $new -Encoding ASCII
+        Write-Log "rqd.conf now points at Cuebot $cuebot"
+    } else {
+        Write-Log "WARNING: $RQD_CONF not found -- run INSTALL.bat on this machine"
+    }
+    [Environment]::SetEnvironmentVariable('CUEBOT_HOSTNAME', $cuebot, 'Machine')
+    [Environment]::SetEnvironmentVariable('CUEBOT_HOSTS', "${cuebot}:8443", 'Machine')
+} catch {
+    Write-Log "WARNING: could not update Cuebot address: $($_.Exception.Message)"
+}
+
+# ---------------------------------------------------------------------------
 # 1. Restart OpenCueRQD service
 # ---------------------------------------------------------------------------
 Write-Log "Stopping OpenCueRQD..."
@@ -70,7 +97,17 @@ Start-Sleep -Seconds 2
 
 Write-Log "Starting OpenCueRQD..."
 Start-Service -Name OpenCueRQD -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 5
 $svc = Get-Service -Name OpenCueRQD -ErrorAction SilentlyContinue
+if ($svc -and $svc.Status -ne 'Running') {
+    # Same fallback as INSTALL.bat: a wrong service account password must not
+    # leave the machine off the farm.
+    Write-Log "OpenCueRQD did not start under its service account -- falling back to LocalSystem"
+    & "C:\OpenCue\nssm.exe" set OpenCueRQD ObjectName LocalSystem | Out-Null
+    Start-Service -Name OpenCueRQD -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 5
+    $svc = Get-Service -Name OpenCueRQD -ErrorAction SilentlyContinue
+}
 Write-Log "OpenCueRQD state: $($svc.Status)"
 
 # ---------------------------------------------------------------------------
