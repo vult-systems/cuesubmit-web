@@ -22,10 +22,11 @@ const SHARE_PATH = process.env.DEPLOY_SHARE_PATH ?? "/mnt/DeployShare";
 // [src relative to PAYLOAD_DIR, dst relative to SHARE_PATH]
 const FILE_MAP: [string, string][] = [
   ["UPDATE.bat",                           "UPDATE.bat"],
-  ["DEPLOY-AS-ADMIN.bat",                  "DEPLOY-AS-ADMIN.bat"],
+  ["RUN-UPDATE.bat",                       "RUN-UPDATE.bat"],
+  ["REMOTE-UPDATE.bat",                  "REMOTE-UPDATE.bat"],
   ["DIAGNOSE.bat",                         "DIAGNOSE.bat"],
-  ["LaunchCueNimby.bat",                   "LaunchCueNimby.bat"],
-  ["post-update.ps1",                      "post-update.ps1"],
+  ["LAUNCH-CUENIMBY.bat",                   "LAUNCH-CUENIMBY.bat"],
+  ["POST-UPDATE.ps1",                      "POST-UPDATE.ps1"],
   ["TEST-CUEBOT.py",                       "TEST-CUEBOT.py"],
   ["source/config/cuenimby.json",          "source/config/cuenimby.json"],
   ["source/config/opencue.yaml",           "source/config/opencue.yaml"],

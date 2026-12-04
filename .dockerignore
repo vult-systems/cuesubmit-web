@@ -8,10 +8,11 @@ node_modules
 # only the specific files needed for the deploy-payload bundle.
 opencue
 !opencue/uiw3d_installers/OpenCue_Deploy/UPDATE.bat
-!opencue/uiw3d_installers/OpenCue_Deploy/DEPLOY-AS-ADMIN.bat
+!opencue/uiw3d_installers/OpenCue_Deploy/RUN-UPDATE.bat
+!opencue/uiw3d_installers/OpenCue_Deploy/REMOTE-UPDATE.bat
 !opencue/uiw3d_installers/OpenCue_Deploy/DIAGNOSE.bat
-!opencue/uiw3d_installers/OpenCue_Deploy/LaunchCueNimby.bat
-!opencue/uiw3d_installers/OpenCue_Deploy/post-update.ps1
+!opencue/uiw3d_installers/OpenCue_Deploy/LAUNCH-CUENIMBY.bat
+!opencue/uiw3d_installers/OpenCue_Deploy/POST-UPDATE.ps1
 !opencue/uiw3d_installers/OpenCue_Deploy/TEST-CUEBOT.py
 !opencue/uiw3d_installers/OpenCue_Deploy/utils/config/cuenimby.json
 !opencue/uiw3d_installers/OpenCue_Deploy/utils/config/opencue.yaml

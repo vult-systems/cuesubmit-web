@@ -11,7 +11,7 @@ color 0A
 ::
 :: - Installs Python 3.9, OpenCue wheel packages, NSSM service wrapper
 :: - Configures OpenCueRQD Windows service + CueNIMBY auto-start
-:: - Lab-aware service account (csadmin###), PS Remoting enabled
+:: - Service account .\csadmin (same on every lab PC), PS Remoting enabled
 ::
 :: Usage:
 ::   INSTALL.bat                         Interactive (prompts for lab number)
@@ -44,7 +44,7 @@ echo.
 :: --- Admin check ---
 net session >nul 2>&1 || (
     echo [ERROR] Run as Administrator
-    echo         Right-click INSTALL.bat ^> Run as administrator
+    echo         Double-click RUN-INSTALL.bat on the deploy share instead
     if "!SILENT!"=="0" pause
     exit /b 1
 )
@@ -57,7 +57,7 @@ set "PY_INSTALLER=%UTILS_DIR%python-3.9.13-amd64.exe"
 set "PYTHON_EXE=C:\Program Files\Python39\python.exe"
 
 :: --- Core config ---
-set "CUEBOT_IP=REDACTED_IP"
+set "CUEBOT_IP=10.50.35.83"
 set "CUEBOT_PORT=8443"
 set "RQD_PORT=8444"
 set "DEFAULT_PASS=Adam12-angd"
@@ -74,13 +74,12 @@ if not "!ARG_LABNUM!"=="" (
     goto :lab_detected
 )
 
-:: Try to auto-detect room number from current username (e.g., csadmin400 -> 400)
+:: Auto-detect room number from the computer name (AD400-BYWXK44 -> 400)
 set "LABNUM="
-set "CURRENT_USER=%USERNAME%"
-echo   Current user: %CURRENT_USER%
-
-:: Extract digits from username (works for csadmin400, csadmin404, etc.)
-for /f "tokens=* delims=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ" %%a in ("%CURRENT_USER%") do set "LABNUM=%%a"
+for /f "tokens=*" %%h in ('hostname') do set "HOST_NAME=%%h"
+echo   Computer name: !HOST_NAME!
+if /i "!HOST_NAME:~0,2!"=="AD" set "LABNUM=!HOST_NAME:~2,3!"
+echo !LABNUM!| findstr /r "^[0-9][0-9][0-9]$" >nul || set "LABNUM="
 
 if "%LABNUM%"=="" (
     echo   Could not auto-detect room number from username.
@@ -97,7 +96,7 @@ if "%LABNUM%"=="" (
 :lab_detected
 
 set "LAB_TAG=AD%LABNUM%"
-set "SERVICE_USER=.\csadmin%LABNUM%"
+set "SERVICE_USER=.\csadmin"
 set "SERVICE_PASS=%DEFAULT_PASS%"
 
 echo   Service user: %SERVICE_USER%
