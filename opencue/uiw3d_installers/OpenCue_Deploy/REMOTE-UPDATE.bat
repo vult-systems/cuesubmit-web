@@ -17,7 +17,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 :: ============================================================================
 
 set "SHARE=%~1"
-if "!SHARE!"=="" set "SHARE=\\10.40.14.25\RenderSourceRepository\Utility\OpenCue_Deploy"
+if "!SHARE!"=="" set "SHARE=\\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy"
 
 :: COMPUTERNAME is not passed through by RQD — use 'hostname' command instead
 for /f "tokens=*" %%h in ('hostname') do set "HOST=%%h"

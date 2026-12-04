@@ -14,7 +14,7 @@ echo.
 
 set "PYTHON=C:\Program Files\Python39\python.exe"
 set "SITE=C:\Program Files\Python39\Lib\site-packages"
-set "UNC=\\10.40.14.25\RenderSourceRepository\Utility\OpenCue_Deploy"
+set "UNC=\\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy"
 set "LOG=C:\OpenCue\logs\update.log"
 
 :: -------------------------------------------------------------------

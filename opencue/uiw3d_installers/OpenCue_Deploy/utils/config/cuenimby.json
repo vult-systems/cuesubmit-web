@@ -1,5 +1,5 @@
 {
-  "cuebot_host": "10.40.14.25",
+  "cuebot_host": "10.50.35.83",
   "cuebot_port": 8443,
   "hostname": null,
   "use_ip_as_hostname": true,

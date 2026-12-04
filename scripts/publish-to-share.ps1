@@ -3,7 +3,7 @@ param(
     [string]$SharePath = ""
 )
 
-if (-not $SharePath) { $SharePath = '\\10.40.14.25\RenderSourceRepository\Utility\OpenCue_Deploy' }
+if (-not $SharePath) { $SharePath = '\\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy' }
 if (-not $RepoRoot)  { $RepoRoot  = Split-Path $PSScriptRoot -Parent }
 
 Set-StrictMode -Version Latest
@@ -75,7 +75,7 @@ Write-Host ""
 Write-Host "Published : $ok files" -ForegroundColor Green
 if ($failed -gt 0) { Write-Host "Failed    : $failed files" -ForegroundColor Red; exit 1 }
 
-$share = '\\10.40.14.25\RenderSourceRepository\Utility\OpenCue_Deploy'
+$share = '\\10.50.35.83\RenderSourceRepository\Utility\OpenCue_Deploy'
 Write-Host ""
 Write-Host "Done. Test on AD415-INST by running as admin on that machine:"
 Write-Host "  $share\UPDATE.bat"

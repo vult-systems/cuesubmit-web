@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/permissions";
 import { getHosts, launchSpec } from "@/lib/opencue/gateway-client";
 
-const UNC_SHARE = "\\\\10.40.14.25\\RenderSourceRepository\\Utility\\OpenCue_Deploy";
+const UNC_SHARE = "\\\\10.50.35.83\\RenderSourceRepository\\Utility\\OpenCue_Deploy";
 const SHOW = "maintenance";
 const SHOT = "rqd-update";
 const SHOT_DIAGNOSE = "rqd-diagnose";
