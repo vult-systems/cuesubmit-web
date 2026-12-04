@@ -449,8 +449,21 @@ export async function createAllocation(
 }
 
 export async function deleteAllocation(allocationId: string): Promise<void> {
+  // Cuebot's AllocationInterface.Delete looks the allocation up by facility +
+  // name, not id (an id alone fails with "expected 1, actual 0"), so resolve
+  // those first.
+  const result = await getAllocations();
+  const list = Array.isArray(result.allocations)
+    ? result.allocations
+    : result.allocations?.allocations ?? [];
+  const alloc = list.find((a) => a.id === allocationId);
+  if (!alloc) throw new Error(`Allocation ${allocationId} not found`);
   await gatewayCall('facility.AllocationInterface', 'Delete', {
-    allocation: { id: allocationId }
+    allocation: {
+      id: alloc.id,
+      name: alloc.name,
+      facility: alloc.facility || alloc.name.split('.')[0],
+    },
   });
 }
 

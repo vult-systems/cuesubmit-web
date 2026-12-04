@@ -43,7 +43,6 @@ COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/REMOTE-UPDATE.b
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/DIAGNOSE.bat            ./deploy-payload/DIAGNOSE.bat
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/LAUNCH-CUENIMBY.bat      ./deploy-payload/LAUNCH-CUENIMBY.bat
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/POST-UPDATE.ps1         ./deploy-payload/POST-UPDATE.ps1
-COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/TEST-CUEBOT.py         ./deploy-payload/TEST-CUEBOT.py
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/utils/config/cuenimby.json    ./deploy-payload/source/config/cuenimby.json
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/utils/config/opencue.yaml     ./deploy-payload/source/config/opencue.yaml
 COPY --from=builder /app/opencue/uiw3d_installers/OpenCue_Deploy/utils/config/StartCueNimby.vbs ./deploy-payload/source/config/StartCueNimby.vbs

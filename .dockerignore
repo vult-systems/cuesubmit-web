@@ -13,7 +13,6 @@ opencue
 !opencue/uiw3d_installers/OpenCue_Deploy/DIAGNOSE.bat
 !opencue/uiw3d_installers/OpenCue_Deploy/LAUNCH-CUENIMBY.bat
 !opencue/uiw3d_installers/OpenCue_Deploy/POST-UPDATE.ps1
-!opencue/uiw3d_installers/OpenCue_Deploy/TEST-CUEBOT.py
 !opencue/uiw3d_installers/OpenCue_Deploy/utils/config/cuenimby.json
 !opencue/uiw3d_installers/OpenCue_Deploy/utils/config/opencue.yaml
 !opencue/uiw3d_installers/OpenCue_Deploy/utils/config/StartCueNimby.vbs

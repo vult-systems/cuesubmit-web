@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getHosts } from "@/lib/opencue/gateway-client";
 
-// Extract display ID from tags (e.g., "AD415-05" from ["general", "AD415", "AD415-05"])
+// Extract display ID from tags (e.g., "FH3060-05" from ["general", "FH3060", "FH3060-05"])
 function getDisplayIdFromTags(tags: string[]): string | null {
   if (!tags || tags.length === 0) return null;
   const match = tags.find(t => /^[A-Za-z]+\d+-\w+$/.test(t));
@@ -12,7 +12,7 @@ function getDisplayIdFromTags(tags: string[]): string | null {
 /**
  * Returns a lightweight map of host IP/name → display ID.
  * Used by the job detail drawer to resolve frame lastResource IPs
- * to human-readable machine names like AD405-01.
+ * to human-readable machine names like FH3060-01.
  */
 export async function GET() {
   try {

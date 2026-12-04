@@ -93,7 +93,7 @@ export type LockState = typeof LOCK_STATES[number];
 // ============================================================================
 // ROOMS / ALLOCATIONS
 // ============================================================================
-export const ROOMS = ["AD400", "AD404", "AD405", "AD406", "AD407", "AD415"];
+export const ROOMS = ["FH3056", "FH3057", "FH3058", "FH3059", "FH3060", "FH3061", "FH3068", "FH3085"];
 export const MACHINES_PER_ROOM = 15;
 
 // ============================================================================
@@ -130,7 +130,7 @@ export function randomSystemName(): string {
   return result;
 }
 
-/** Generate a random host name using room data (e.g., "AD400-05/1.0") */
+/** Generate a random host name using room data (e.g., "FH3060-05/1.0") */
 export function randomHostName(): string {
   const room = randomItem(ROOMS);
   const machineNum = String(Math.floor(Math.random() * MACHINES_PER_ROOM) + 1).padStart(2, "0");

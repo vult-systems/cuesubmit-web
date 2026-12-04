@@ -15,7 +15,6 @@ import {
 import { config } from "@/lib/config";
 
 const DEFAULT_ALLOCATION_NAME = "local.general";
-const SNDBX_ALLOCATION_NAME = "local.ad405";
 const TARGET_BURST = 2000; // full cores
 const TARGET_MAX_CORES = 2000; // full cores
 
@@ -58,8 +57,8 @@ function extractSubscriptions(data: unknown): Subscription[] {
 /**
  * POST /api/migrate-subscriptions
  *
- * One-time migration: ensures every show is subscribed to local.general
- * (except sndbx → local.ad405), removes stale per-room subscriptions,
+ * One-time migration: ensures every show is subscribed to local.general,
+ * removes stale per-room subscriptions,
  * and raises defaultMaxCores so the scheduler can use the full farm.
  *
  * Requires admin role. Safe to run multiple times (idempotent).
@@ -88,9 +87,6 @@ export async function POST() {
     const generalAlloc = allocations.find(
       (a) => a.name.toLowerCase() === DEFAULT_ALLOCATION_NAME
     );
-    const sndbxAlloc = allocations.find(
-      (a) => a.name.toLowerCase() === SNDBX_ALLOCATION_NAME
-    );
 
     if (!generalAlloc) {
       return NextResponse.json(
@@ -106,9 +102,8 @@ export async function POST() {
     let errors = 0;
 
     for (const show of shows) {
-      const isSndbx = show.name.toLowerCase().startsWith("sndbx");
-      const targetAllocName = isSndbx ? SNDBX_ALLOCATION_NAME : DEFAULT_ALLOCATION_NAME;
-      const targetAlloc = isSndbx ? (sndbxAlloc ?? generalAlloc) : generalAlloc;
+      const targetAllocName = DEFAULT_ALLOCATION_NAME;
+      const targetAlloc = generalAlloc;
 
       // 1. Raise defaultMaxCores
       try {

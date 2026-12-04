@@ -27,7 +27,6 @@ const FILE_MAP: [string, string][] = [
   ["DIAGNOSE.bat",                         "DIAGNOSE.bat"],
   ["LAUNCH-CUENIMBY.bat",                   "LAUNCH-CUENIMBY.bat"],
   ["POST-UPDATE.ps1",                      "POST-UPDATE.ps1"],
-  ["TEST-CUEBOT.py",                       "TEST-CUEBOT.py"],
   ["source/config/cuenimby.json",          "source/config/cuenimby.json"],
   ["source/config/opencue.yaml",           "source/config/opencue.yaml"],
   ["source/config/StartCueNimby.vbs",      "source/config/StartCueNimby.vbs"],

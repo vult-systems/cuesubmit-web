@@ -36,7 +36,7 @@ LICENSE_ENVS = {
     "MAYA_LICENSE": "unlimited",
     "solidangle_LICENSE": LICENSE_SERVER,
     "ARNOLD_GPU_ENABLED": "0",
-    "LOCALAPPDATA": "C:\\Users\\csadmin400\\AppData\\Local",
+    "LOCALAPPDATA": "C:\\Users\\csadmin\\AppData\\Local",
     "ARNOLD_SKIP_GPU_INIT": "1",
     "OPTIX_FORCE_DEPRECATED_INIT": "1",
     "CUDA_VISIBLE_DEVICES": "",
