@@ -29,7 +29,7 @@ flowchart LR
     DCC["Maya + Arnold"]
   end
 
-  UI -->|HTTPS? no: HTTP| WEB
+  UI -->|"HTTP, no TLS"| WEB
   WEB -->|JWT, gRPC-JSON| GW --> CB
   CB <--> PG
   WEB -->|direct SQL: history, show rename/delete, semester| PG
