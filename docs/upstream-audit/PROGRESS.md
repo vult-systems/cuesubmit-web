@@ -21,9 +21,22 @@ Started: 2026-12-04.
 ## Status
 
 - [x] Repository discovery
-- [ ] Exact fork point of vendored snapshot
+- [x] Exact fork point of vendored snapshot: upstream `95d93c2e` (content diff); `02-repository-divergence.md` written
 - [ ] Upstream change catalogue (since 95d93c2e)
 - [ ] Security and technical debt audit of `src/`, `scripts/`
 - [ ] Deployment tooling, CueNIMBY and API contract compatibility
 - [ ] Deliverables written
 - [ ] Final review
+
+## Working notes (for resumption)
+
+- Research agent notes are written to the session scratchpad (`notes-upstream.md`,
+  `notes-security.md`, `notes-deploy-compat.md`). If the session is lost, re-run those three
+  research passes: upstream changes since `95d93c2e`; security of `src/`; deployment and API compat.
+- Planned deliverables: `README.md` (index), `01-executive-summary.md`, `02-repository-divergence.md`,
+  `03-feature-matrix.md`, `04-architecture.md`, `05-custom-functionality.md`,
+  `06-tech-debt-security.md`, `07-upstream-opportunities.md`, `08-strategies.md`,
+  `09-proposed-changelog.md`, `10-roadmap-backlog.md`.
+- Facts found: the web image bundles a deploy payload that `UPDATE.bat` xcopies over installed
+  wheel files in `C:\Program Files\Python39\Lib\site-packages` (`UPDATE.bat:87,100`). Auto-unlock
+  of NIMBY hosts runs only while someone has the Hosts page open (browser timer).
