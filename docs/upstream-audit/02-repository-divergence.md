@@ -53,7 +53,7 @@ of stock components and a compatibility check of our client, not a merge.
 | Vendored snapshot imported | `0a1bbe3`, 2025-12-19, "Add OpenCue reference codebase and cleanup debug logs" | `git log -- opencue` |
 | Upstream commit the snapshot matches | **`95d93c2e`** (2025-10-08, "[CICD] Remove published whls from release (#2034)") | Full-tree `diff -r --strip-trailing-cr` against upstream `95d93c2e` shows no source differences except the trivial local edits below. The nearest neighbours `55a90b3e` (2025-10-14) and later already differ in `cuegui/` and `pyproject.toml` files. |
 | Version | `VERSION.in` = 1.13; built wheels carry `1.13.42+95d93c2e` | `opencue/uiw3d_installers/OpenCue_Deploy/utils/wheels/*.whl` |
-| Nearest upstream tag | `v1.13.8` (`git describe` gives `v1.13.8`) | upstream clone |
+| Upstream tag | **`v1.13.8` points exactly at `95d93c2e`**: our base *is* the v1.13.8 release. "1.13.42" in the wheel names is a locally computed patch number. | `git tag --points-at` on the upstream clone |
 | Upstream today | `master` = `aaf8908f` (2026-12-04), VERSION 1.40; latest tag `v1.37.0` (2026-10-20) | upstream clone |
 | Upstream commits since the fork point | **319** | `git rev-list --count 95d93c2e..aaf8908f` |
 | Time behind | about 14 months | |
@@ -69,9 +69,10 @@ Trivial local differences inside the snapshot at import time:
 - `cueweb/package-lock.json` and two CueGUI `.qrc` files differ only in generated content;
 - `.github/`, `images/`, `tsc/` and `rust/.../protos` (a symlink) weren't copied.
 
-The server's real Cuebot and gateway versions can't be confirmed from the repository. The client
-wheels are pinned to `95d93c2e`, but Cuebot and the gateway run as containers whose image tag is
-set on the server. See `04-architecture.md`, "Unknowns", and backlog item B-01.
+Server, vendored source and lab clients all start from one upstream release, v1.13.8. Cuebot runs
+`cuebot-1.13.8-all.jar` under systemd (`docs/admin-operations.md`, `docs/fh-migration-2026-12.md`).
+The REST gateway is a container started by hand, and its image and tag aren't recorded in git, so
+its version can't be confirmed from the repository (backlog item B-01).
 
 ## 3. Changes made to upstream code after vendoring
 

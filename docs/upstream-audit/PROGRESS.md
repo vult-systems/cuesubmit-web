@@ -22,9 +22,9 @@ Started: 2026-12-04.
 
 - [x] Repository discovery
 - [x] Exact fork point of vendored snapshot: upstream `95d93c2e` (content diff); `02-repository-divergence.md` written
-- [ ] Upstream change catalogue (since 95d93c2e)
-- [ ] Security and technical debt audit of `src/`, `scripts/`
-- [ ] Deployment tooling, CueNIMBY and API contract compatibility
+- [x] Upstream change catalogue (since 95d93c2e): `appendix-upstream-changes.md`
+- [x] Security and technical debt audit (detailed findings kept LOCAL in `private/`, because the repo is public)
+- [x] Deployment tooling, CueNIMBY and API contract compatibility (details in `private/`)
 - [ ] Deliverables written
 - [ ] Final review
 
@@ -39,4 +39,5 @@ Started: 2026-12-04.
   `09-proposed-changelog.md`, `10-roadmap-backlog.md`.
 - Facts found: the web image bundles a deploy payload that `UPDATE.bat` xcopies over installed
   wheel files in `C:\Program Files\Python39\Lib\site-packages` (`UPDATE.bat:87,100`). Auto-unlock
-  of NIMBY hosts runs only while someone has the Hosts page open (browser timer).
+  is button-triggered only (no timer, docs are stale), and it releases CueNIMBY activity locks
+  (plain LOCKED) on idle hosts: a real bug.
