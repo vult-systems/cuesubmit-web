@@ -4,6 +4,19 @@ import { hasPermission } from "@/lib/auth/permissions";
 import { launchSpec, getJobs } from "@/lib/opencue/gateway-client";
 import { buildJobSpec, type JobSpec } from "@/lib/opencue/spec-builder";
 
+// Sent with every layer. RQD only passes a few host variables to a frame, so
+// without these Maya and Arnold can't find the license server and Arnold
+// renders with watermarks. Same values the desktop CueSubmit.py sent.
+const LICENSE_SERVER = process.env.LICENSE_SERVER || "27000@jabba.ad.uiwtx.edu";
+const RENDER_ENV: Record<string, string> = {
+  ADSKFLEX_LICENSE_FILE: LICENSE_SERVER,
+  solidangle_LICENSE: LICENSE_SERVER,
+  MAYA_LICENSE_METHOD: "network",
+  MAYA_LICENSE: "unlimited",
+  // Arnold's OptiX cache needs it; RQD runs frames as the csadmin account.
+  LOCALAPPDATA: String.raw`C:\Users\csadmin\AppData\Local`,
+};
+
 /**
  * Generate a unique job name by appending a version suffix if needed.
  * If "MyJob" exists, returns "MyJob_v02". If "MyJob_v02" exists, returns "MyJob_v03", etc.
@@ -99,7 +112,7 @@ export async function POST(request: Request) {
         memory: layer.memoryGb || 4,
         tags: layer.tags,
         services: layer.services,
-        env: layer.env,
+        env: { ...RENDER_ENV, ...layer.env },
       })),
     };
 
