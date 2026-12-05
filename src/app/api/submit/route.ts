@@ -10,7 +10,6 @@ import { buildJobSpec, type JobSpec } from "@/lib/opencue/spec-builder";
 const LICENSE_SERVER = process.env.LICENSE_SERVER || "27000@jabba.ad.uiwtx.edu";
 const RENDER_ENV: Record<string, string> = {
   ADSKFLEX_LICENSE_FILE: LICENSE_SERVER,
-  solidangle_LICENSE: LICENSE_SERVER,
   MAYA_LICENSE_METHOD: "network",
   MAYA_LICENSE: "unlimited",
   // Arnold's OptiX cache needs it; RQD runs frames as the csadmin account.
