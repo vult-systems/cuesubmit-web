@@ -25,8 +25,8 @@ Started: 2026-12-04.
 - [x] Upstream change catalogue (since 95d93c2e): `appendix-upstream-changes.md`
 - [x] Security and technical debt audit (detailed findings kept LOCAL in `private/`, because the repo is public)
 - [x] Deployment tooling, CueNIMBY and API contract compatibility (details in `private/`)
-- [ ] Deliverables written
-- [ ] Final review
+- [x] Deliverables written (01 to 10, appendix, README)
+- [x] Final review: consistency pass and a sensitive-content scan of the public docs
 
 ## Working notes (for resumption)
 
@@ -41,3 +41,10 @@ Started: 2026-12-04.
   wheel files in `C:\Program Files\Python39\Lib\site-packages` (`UPDATE.bat:87,100`). Auto-unlock
   is button-triggered only (no timer, docs are stale), and it releases CueNIMBY activity locks
   (plain LOCKED) on idle hosts: a real bug.
+
+## Open items for the owner
+
+- Decide whether to make `vult-systems/cuesubmit-web` private, and rotate the exposed credentials
+  (backlog B-01). The details are in the local-only `private/` folder.
+- Confirm the unverified items listed in `01-executive-summary.md`.
+- Approve which backlog items to file as GitHub issues (file security items privately).

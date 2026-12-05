@@ -64,7 +64,7 @@ The snapshot was downloaded without its git history, which explains why a blob-h
 Trivial local differences inside the snapshot at import time:
 
 - `opencue/docker-compose.yml` uses the published `opencue/cuebot` image (**no version tag**,
-  so it means `latest` whenever it is pulled) instead of building from source;
+  so it means `latest` whenever it is pulled) instead of building from source. This sample compose isn't used in production, where Cuebot runs as a systemd-managed jar;
 - `opencue/.gitignore` ignores `sandbox/db-data/`;
 - `cueweb/package-lock.json` and two CueGUI `.qrc` files differ only in generated content;
 - `.github/`, `images/`, `tsc/` and `rust/.../protos` (a symlink) weren't copied.
